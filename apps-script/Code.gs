@@ -37,6 +37,7 @@ const RUN_TTL = 1800;            // seconds a campaign run token lives
 const TOKEN_TTL = 21600;         // 6 hours Boss session
 const MODELS = ["gemini-flash-lite-latest", "gemini-2.5-flash-lite", "gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash-lite", "gemini-2.0-flash"];
 const DEFAULT_DASHBOARD = "https://seiranabdullah.github.io/ai-creative-video-agency/boss/";
+const SHEET_ID = "1kQIthVf84eAV-QY9xxGR8ejcgewBRdvRsMU3WhxDb8o"; // the agency Google Sheet (used when the script is not opened from the Sheet)
 
 const CLIENT = {
   brand: "NovaBrew Coffee",
@@ -518,7 +519,7 @@ function cleanJson_(t) {
 
 // ---------------------------------------------------------------- helpers
 function sheet_(key) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(SHEET_ID);
   let sh = ss.getSheetByName(TAB_NAMES[key]);
   if (!sh) {
     sh = ss.insertSheet(TAB_NAMES[key]);
