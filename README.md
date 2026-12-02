@@ -96,3 +96,38 @@ outputs/<date>/           the agents' work and runlog.jsonl
 ## Credits
 
 AI employee kits: [markfulton/ai-employees](https://github.com/markfulton/ai-employees) (MIT). This project is a course assignment for Programming for Data Science.
+
+---
+
+## Boss Command Center (live dashboard)
+
+**URL:** https://seiranabdullah.github.io/ai-creative-video-agency/boss/
+Test login for the lecturer is given in the submission (it is stored only in the Apps Script Script Properties, never in this repository).
+
+| Module | What the Boss can do |
+|---|---|
+| A) Task assignment | Give a task (title, description, employee, priority, deadline) to the Project Manager or any of the 7 employees. |
+| B) Live task board | See every task of every employee (Queued / In Progress / Blocked / Completed), filter by employee, status, date and priority, open a task to see its output and timestamps. |
+| C) Reports | Per-employee report (completed, pending, average completion time, KPIs), daily / weekly / all-time agency report, charts, CSV and PDF export. |
+| D) Chat | Talk to the Project Manager or any employee. The answers are built from the live Google Sheet ledger; the chat can also create tasks. History is saved in the `Chat` tab. |
+| E) Employee overview | A card for each of the 8 employees: role, current task, active / idle, today's output. |
+
+### How it works
+```
+Boss (dashboard, GitHub Pages)
+   │  HTTPS (JSON)
+   ▼
+Google Apps Script web app  ── Gemini API (key in Script Properties)
+   │
+   ├── Task Ledger  (Task ID | Timestamp | Assigned By | Agent Name | Task Description | Priority | Status | Output / Result Link | Completion Time)
+   ├── Outputs, Leads, Posts, Chat, Ledger tabs
+   ├── processQueue()  every minute: employees pick up Queued tasks → In Progress → Completed / Blocked
+   └── dailyReport()   every day 08:00: status email (completed, in progress, blocked, KPIs per employee)
+```
+
+### Setup (5 minutes)
+1. Open the Google Sheet → **Extensions → Apps Script**, replace `Code.gs` with `apps-script/Code.gs`.
+2. **Project Settings → Script Properties:** `GEMINI_API_KEY` (required), optional `BOSS_USER`, `BOSS_PASSWORD`, `REPORT_EMAIL`.
+3. Run `setup()` once and allow the permissions (creates the tabs and the two triggers).
+4. **Deploy → Manage deployments → ✏️ → Version: New version → Deploy** (the web app URL stays the same).
+5. Open `boss/`, sign in and assign the first task.

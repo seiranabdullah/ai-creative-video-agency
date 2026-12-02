@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boss Command Center · AI Creative & Video Marketing Agency</title>
+<meta name="robots" content="noindex">
+<style>
+:root{
+  --ink:#0E1A3A;--navy:#182B5C;--navy2:#22397A;--accent:#EE7A1B;--accent2:#D9650A;
+  --bg:#F3F5FA;--card:#fff;--line:#E1E5EF;--muted:#5F6B85;--soft:#EEF2FB;
+  --green:#14805A;--green-bg:#E6F4EE;--red:#BC3328;--red-bg:#FBEAE8;--amber:#A76A12;--amber-bg:#FCF3E3;--blue:#2756B8;--blue-bg:#E8EFFC;
+  --r:14px;--shadow:0 1px 2px rgba(14,26,58,.06),0 6px 20px rgba(14,26,58,.07)
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--navy2)}
+h1,h2,h3{margin:0;line-height:1.2}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.kicker{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--accent)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;transition:.15s;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn:hover{border-color:var(--navy2)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{background:var(--accent2)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:default}
+input,select,textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;width:100%}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--navy2);box-shadow:0 0 0 3px rgba(34,57,122,.12)}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.st-Queued{background:var(--amber-bg);color:var(--amber)}
+.st-In\ Progress{background:var(--blue-bg);color:var(--blue)}
+.st-Blocked{background:var(--red-bg);color:var(--red)}
+.st-Completed{background:var(--green-bg);color:var(--green)}
+.pr-Urgent{background:#3a0f0a;color:#fff}.pr-High{background:var(--red-bg);color:var(--red)}.pr-Medium{background:var(--soft);color:var(--navy2)}.pr-Low{background:#f1f1f1;color:#666}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+.st-In\ Progress .dot{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 80% 10%,rgba(238,122,27,.25),transparent 40%),linear-gradient(160deg,var(--ink),var(--navy))}
+.login .card{width:min(420px,100%);padding:28px}
+.login h1{font-size:24px;margin:8px 0 4px}
+.login form{display:flex;flex-direction:column;gap:14px;margin-top:18px}
+.err{color:var(--red);font-size:13px;min-height:18px}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800}
+
+/* shell */
+.shell{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+.side{background:linear-gradient(180deg,var(--ink),var(--navy));color:#fff;padding:18px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.side .brand{display:flex;gap:10px;align-items:center;padding:4px 6px 16px}
+.side .brand b{display:block;font-size:14px}.side .brand small{color:#AFC0E6;font-size:12px}
+.side a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:#D6DEF3;text-decoration:none;font-weight:600}
+.side a:hover{background:rgba(255,255,255,.07)}
+.side a.on{background:#fff;color:var(--ink)}
+.side a .k{margin-left:auto;font-size:11px;background:var(--accent);color:#fff;border-radius:999px;padding:1px 7px}
+.side .foot{margin-top:auto;font-size:12px;color:#AFC0E6;display:flex;flex-direction:column;gap:8px}
+.side .foot a{padding:6px 8px;font-weight:500}
+.main{min-width:0}
+.topb{display:flex;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.topb h2{font-size:19px}
+.live{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--green);font-weight:600}
+.live .dot{animation:pulse 1.6s infinite}
+.topb .sp{flex:1}
+.content{padding:22px 24px 40px;display:flex;flex-direction:column;gap:18px}
+.burger{display:none}
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .side{position:fixed;inset:0 auto 0 0;width:240px;z-index:30;transform:translateX(-100%);transition:transform .25s}
+  .side.open{transform:none}
+  .burger{display:inline-flex}
+  .content{padding:16px}
+}
+
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadow)}
+.tile b{display:block;font-size:28px;line-height:1.1}
+.tile span{font-size:12px;color:var(--muted);font-weight:600}
+@media (max-width:1100px){.tiles{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:560px){.tiles{grid-template-columns:repeat(2,1fr)}}
+
+/* employees */
+.emps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:1200px){.emps{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.emps{grid-template-columns:1fr}}
+.emp{display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:.15s}
+.emp:hover{transform:translateY(-2px);border-color:var(--navy2)}
+.emp .hd{display:flex;gap:10px;align-items:center}
+.av{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;flex:none}
+.emp .cur{font-size:13px;background:var(--soft);border-radius:8px;padding:8px 10px;min-height:38px}
+.emp .row{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.state{font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px}
+.state.active{color:var(--blue)}.state.idle{color:#8a93a8}
+
+/* assign */
+.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+@media (max-width:1000px){.grid2{grid-template-columns:1fr}}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form .full{grid-column:1/-1}
+textarea{min-height:110px;resize:vertical}
+
+/* board */
+.filters{display:grid;grid-template-columns:2fr repeat(5,1fr);gap:10px}
+@media (max-width:1100px){.filters{grid-template-columns:1fr 1fr}}
+.kan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:1100px){.kan{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.kan{grid-template-columns:1fr}}
+.col{background:#E9EDF6;border-radius:12px;padding:10px;min-height:120px}
+.col h3{font-size:14px;display:flex;justify-content:space-between;align-items:center;padding:4px 4px 10px}
+.tcard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;transition:.15s}
+.tcard:hover{border-color:var(--navy2);transform:translateY(-1px)}
+.tcard .tt{font-weight:700;font-size:14px;margin:4px 0}
+.tcard .mt{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
+.viewtog{display:flex;gap:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td b{white-space:nowrap}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:#F7F9FD}
+tr.click{cursor:pointer}tr.click:hover td{background:#F7F9FD}
+.tablewrap{overflow-x:auto}
+
+/* drawer */
+.drawer{position:fixed;inset:0;z-index:40;display:none}
+.drawer.show{display:block}
+.drawer .bg{position:absolute;inset:0;background:rgba(14,26,58,.45)}
+.drawer .panel{position:absolute;right:0;top:0;bottom:0;width:min(640px,100%);background:#fff;overflow:auto;padding:22px;box-shadow:-10px 0 40px rgba(0,0,0,.2);animation:slide .25s}
+@keyframes slide{from{transform:translateX(40px);opacity:0}}
+.tl{display:flex;gap:0;margin:14px 0}
+.tl div{flex:1;text-align:center;font-size:12px;position:relative;padding-top:18px;color:#9aa3b8}
+.tl div::before{content:"";position:absolute;top:4px;left:50%;width:12px;height:12px;border-radius:50%;background:#d5dbe8;transform:translateX(-50%)}
+.tl div.on{color:var(--ink);font-weight:700}
+.tl div.on::before{background:var(--accent)}
+.md{font-size:14px;line-height:1.6}
+.md h1,.md h2,.md h3{font-size:16px;margin:14px 0 6px}
+.md table{font-size:13px;margin:8px 0}
+.md ul{padding-left:20px;margin:6px 0}
+.md p{margin:6px 0}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.facts dt{color:var(--muted);font-weight:600}
+
+/* reports */
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:1000px){.charts{grid-template-columns:1fr}}
+.chartbox{position:relative;height:270px}
+
+/* chat */
+.chat{display:grid;grid-template-columns:240px 1fr;gap:0;height:calc(100vh - 140px);min-height:520px;padding:0;overflow:hidden}
+@media (max-width:900px){.chat{grid-template-columns:1fr;height:auto}.threads{display:flex!important;overflow-x:auto;border-right:0!important;border-bottom:1px solid var(--line)}.threads button{min-width:170px}}
+.threads{border-right:1px solid var(--line);overflow:auto;display:flex;flex-direction:column}
+.threads button{display:flex;gap:10px;align-items:center;padding:12px 14px;border:0;background:none;text-align:left;cursor:pointer;border-bottom:1px solid var(--line)}
+.threads button.on{background:var(--soft)}
+.threads .av{width:34px;height:34px;border-radius:10px;font-size:13px}
+.conv{display:flex;flex-direction:column;min-width:0;min-height:480px}
+.msgs{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px;background:#FAFBFE}
+.msg{max-width:80%;padding:10px 14px;border-radius:14px;font-size:14px}
+.msg.me{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:4px}
+.msg.ai{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg small{display:block;font-size:11px;opacity:.6;margin-top:4px}
+.qs{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line)}
+.qs button{font-size:12px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;cursor:pointer}
+.qs button:hover{border-color:var(--accent);color:var(--accent2)}
+.send{display:flex;gap:10px;padding:12px 14px;border-top:1px solid var(--line)}
+.typing span{display:inline-block;width:6px;height:6px;border-radius:50%;background:#9aa3b8;margin-right:3px;animation:pulse 1s infinite}
+.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:60;transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.empty{padding:20px;text-align:center;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<section class="login" id="loginView">
+  <div class="card">
+    <div class="logo">AI</div>
+    <h1>Boss Command Center</h1>
+    <p class="muted small">AI Creative &amp; Video Marketing Agency · only the Boss can sign in.</p>
+    <form id="loginForm">
+      <label>Login<input id="lgUser" autocomplete="username" required></label>
+      <label>Password<input id="lgPass" type="password" autocomplete="current-password" required></label>
+      <button class="btn pri" id="lgBtn" type="submit" style="justify-content:center">Sign in</button>
+      <div class="err" id="lgErr" role="alert"></div>
+    </form>
+    <p class="small muted" style="margin:6px 0 0"><a href="../">← Back to the agency site</a></p>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<div class="shell hidden" id="appView">
+  <aside class="side" id="side">
+    <div class="brand"><div class="logo">AI</div><div><b>Boss Command Center</b><small>NovaBrew · 8 AI employees</small></div></div>
+    <a href="#overview" data-v="overview">👥 Employees</a>
+    <a href="#assign" data-v="assign">➕ Assign task</a>
+    <a href="#board" data-v="board">🗂️ Task board <span class="k" id="kOpen">0</span></a>
+    <a href="#reports" data-v="reports">📊 Reports</a>
+    <a href="#chat" data-v="chat">💬 Chat</a>
+    <div class="foot">
+      <a href="https://docs.google.com/spreadsheets/d/1kQIthVf84eAV-QY9xxGR8ejcgewBRdvRsMU3WhxDb8o/edit?usp=sharing" target="_blank" rel="noopener">📄 Google Sheet ledger ↗</a>
+      <a href="../" >🌐 Agency site</a>
+      <a href="#" id="logout">⎋ Log out</a>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topb">
+      <button class="btn sm burger" id="burger" aria-label="Menu">☰</button>
+      <h2 id="vTitle">Employees</h2>
+      <span class="live" id="live"><span class="dot"></span><span id="liveTxt">Live</span></span>
+      <span class="sp"></span>
+      <button class="btn sm" id="refresh">↻ Refresh</button>
+      <button class="btn sm dark" id="sendReport">✉ Send daily report now</button>
+    </div>
+    <div class="content">
+
+      <!-- E) EMPLOYEES -->
+      <div id="v-overview" class="view">
+        <div class="tiles" id="tiles"></div>
+        <div style="height:18px"></div>
+        <div class="emps" id="emps"></div>
+      </div>
+
+      <!-- A) ASSIGN -->
+      <div id="v-assign" class="view hidden">
+        <div class="grid2">
+          <div class="card">
+            <div class="kicker">Communication channel</div>
+            <h3 style="margin:4px 0 14px">Assign a new task</h3>
+            <form class="form" id="taskForm">
+              <label class="full">Title<input id="fTitle" required maxlength="120" placeholder="e.g. Write 3 LinkedIn posts about our new service"></label>
+              <label class="full">Description<textarea id="fDesc" placeholder="What exactly should the employee do?"></textarea></label>
+              <label>Assign to<select id="fAgent" required></select></label>
+              <label>Priority<select id="fPri"><option>Low</option><option selected>Medium</option><option>High</option><option>Urgent</option></select></label>
+              <label>Deadline<input id="fDead" type="date" required></label>
+              <label>&nbsp;<button class="btn pri" type="submit" id="fBtn" style="justify-content:center">Assign task →</button></label>
+            </form>
+            <p class="small muted" style="margin:12px 0 0">The employee picks up the task within ~1 minute (Queued → In Progress → Completed / Blocked). Every task is written to the Google Sheet ledger.</p>
+          </div>
+          <div class="card">
+            <div class="kicker">Just assigned</div>
+            <h3 style="margin:4px 0 10px">Latest tasks</h3>
+            <div id="latest"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- B) BOARD -->
+      <div id="v-board" class="view hidden">
+        <div class="card">
+          <div class="filters">
+            <input id="qSearch" placeholder="Search title, ID…">
+            <select id="qAgent"><option value="">All employees</option></select>
+            <select id="qStatus"><option value="">All statuses</option><option>Queued</option><option>In Progress</option><option>Blocked</option><option>Completed</option></select>
+            <select id="qPri"><option value="">All priorities</option><option>Urgent</option><option>High</option><option>Medium</option><option>Low</option></select>
+            <select id="qDate"><option value="">Any date</option><option value="today">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select>
+            <div class="viewtog"><button class="btn sm dark" data-bv="kan">Board</button><button class="btn sm" data-bv="table">Table</button></div>
+          </div>
+        </div>
+        <div id="boardKan" class="kan"></div>
+        <div id="boardTable" class="card hidden tablewrap"></div>
+      </div>
+
+      <!-- C) REPORTS -->
+      <div id="v-reports" class="view hidden">
+        <div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <b>Period:</b>
+          <div class="viewtog" id="period"><button class="btn sm dark" data-p="day">Today</button><button class="btn sm" data-p="week">This week</button><button class="btn sm" data-p="all">All time</button></div>
+          <span class="sp" style="flex:1"></span>
+          <button class="btn sm" id="csvBtn">⬇ CSV</button>
+          <button class="btn sm pri" id="pdfBtn">⬇ PDF report</button>
+        </div>
+        <div class="tiles" id="rTiles"></div>
+        <div class="charts">
+          <div class="card"><h3 style="font-size:15px;margin-bottom:8px">Tasks by status</h3><div class="chartbox"><canvas id="cStatus"></canvas></div></div>
+          <div class="card"><h3 style="font-size:15px;margin-bottom:8px">Completed tasks per employee</h3><div class="chartbox"><canvas id="cEmp"></canvas></div></div>
+          <div class="card"><h3 style="font-size:15px;margin-bottom:8px">Tasks created vs completed (last 7 days)</h3><div class="chartbox"><canvas id="cDays"></canvas></div></div>
+          <div class="card"><h3 style="font-size:15px;margin-bottom:8px">Posts by platform · Leads by status</h3><div class="chartbox"><canvas id="cKpi"></canvas></div></div>
+        </div>
+        <div class="card tablewrap"><h3 style="font-size:15px;margin-bottom:8px">Per-employee report</h3><div id="rEmp"></div></div>
+        <div class="grid2">
+          <div class="card tablewrap"><h3 style="font-size:15px;margin-bottom:8px">Leads (Sales &amp; Partnerships)</h3><div id="rLeads"></div></div>
+          <div class="card tablewrap"><h3 style="font-size:15px;margin-bottom:8px">Posts (Social Media)</h3><div id="rPosts"></div></div>
+        </div>
+      </div>
+
+      <!-- D) CHAT -->
+      <div id="v-chat" class="view hidden">
+        <div class="card chat">
+          <div class="threads" id="threads"></div>
+          <div class="conv">
+            <div class="msgs" id="msgs"></div>
+            <div class="qs" id="qs"></div>
+            <form class="send" id="chatForm"><input id="chatIn" placeholder="Ask the Project Manager…" autocomplete="off"><button class="btn pri" id="chatBtn">Send</button></form>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- task drawer -->
+<div class="drawer" id="drawer"><div class="bg" data-x></div><div class="panel" id="dPanel"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(() => {
+  const API = "https://script.google.com/macros/s/AKfycbwPmhCF2dOu09jOanV_hjS8QO2C032u8fJBptbgMKWyCGUpgwquuYGjeY_ogDTT_jiXRA/exec";
+  const COLORS = { "project-manager": "#0E1A3A", "market-researcher": "#2756B8", "marketing-coordinator": "#6B4FBB", "copywriter": "#EE7A1B", "graphic-designer": "#C2185B", "video-editor": "#00838F", "social-media-manager": "#14805A", "sales-partnerships-manager": "#A76A12" };
+  const ST = ["Queued", "In Progress", "Blocked", "Completed"];
+  const ST_C = { Queued: "#A76A12", "In Progress": "#2756B8", Blocked: "#BC3328", Completed: "#14805A" };
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const store = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} } };
+  let token = store.get("boss_token"), D = null, lastLoad = 0, view = "overview", boardView = "kan", period = "day", thread = "project-manager", charts = {};
+
+  const toast = (t) => { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 2600); };
+  const initials = (n) => n.split(/[\s&]+/).filter(Boolean).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  const dayKey = (d) => { const x = new Date(d); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
+  const today = () => dayKey(new Date());
+  const fmt = (d) => d ? new Date(d).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "–";
+  const fmtD = (d) => d ? new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "–";
+  const pill = (s) => `<span class="pill st-${esc(s)}"><span class="dot"></span>${esc(s)}</span>`;
+  const prp = (p) => `<span class="pill pr-${esc(p)}">${esc(p)}</span>`;
+
+  // ------------------------------------------------ API
+  async function api(action, data = {}) {
+    const body = JSON.stringify(Object.assign({ action, token }, data));
+    const r = await fetch(API, { method: "POST", body, redirect: "follow" });
+    const t = await r.text();
+    let j; try { j = JSON.parse(t); } catch (e) { throw new Error("The server did not answer correctly."); }
+    if (!j.ok) {
+      if (/^AUTH/.test(j.error || "")) { logout(true); throw new Error("Session expired. Please sign in again."); }
+      throw new Error(j.error || "Error");
+    }
+    return j;
+  }
+
+  // ------------------------------------------------ login
+  $("#loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("#lgErr").textContent = ""; $("#lgBtn").disabled = true; $("#lgBtn").textContent = "Signing in…";
+    try {
+      const r = await api("login", { user: $("#lgUser").value, password: $("#lgPass").value });
+      token = r.token; store.set("boss_token", token);
+      await enter();
+    } catch (err) { $("#lgErr").textContent = err.message; }
+    $("#lgBtn").disabled = false; $("#lgBtn").textContent = "Sign in";
+  });
+  function logout(silent) {
+    token = null; store.set("boss_token", null);
+    $("#appView").classList.add("hidden"); $("#loginView").classList.remove("hidden");
+    if (!silent) toast("Logged out");
+  }
+  $("#logout").addEventListener("click", (e) => { e.preventDefault(); logout(); });
+
+  async function enter() {
+    $("#loginView").classList.add("hidden"); $("#appView").classList.remove("hidden");
+    await load();
+    route();
+  }
+
+  // ------------------------------------------------ data
+  async function load(quiet) {
+    try {
+      D = await api("data");
+      lastLoad = Date.now();
+      D.tasks.sort((a, b) => (a.id < b.id ? 1 : -1));
+      D.byId = Object.fromEntries(D.employees.map((e) => [e.id, e]));
+      render();
+      $("#live").style.color = "";
+    } catch (err) {
+      if (!quiet) toast(err.message);
+      $("#liveTxt").textContent = "Offline"; $("#live").style.color = "var(--red)";
+    }
+  }
+  setInterval(() => { if (token && D && !document.hidden) load(true); }, 15000);
+  setInterval(() => { if (lastLoad) $("#liveTxt").textContent = "Live · updated " + Math.round((Date.now() - lastLoad) / 1000) + "s ago"; }, 1000);
+  $("#refresh").addEventListener("click", () => load().then(() => toast("Updated")));
+  $("#sendReport").addEventListener("click", async () => {
+    const b = $("#sendReport"); b.disabled = true; b.textContent = "Sending…";
+    try { await api("sendReport"); toast("Daily report sent to your inbox ✉"); } catch (err) { toast(err.message); }
+    b.disabled = false; b.textContent = "✉ Send daily report now";
+  });
+
+  function render() {
+    if (!D) return;
+    $("#kOpen").textContent = D.tasks.filter((t) => t.status !== "Completed").length;
+    renderOverview(); renderLatest(); renderBoard(); if (view === "reports") renderReports();
+    const m = location.hash.match(/task=([\w-]+)/); if (m && !$("#drawer").classList.contains("show")) openTask(m[1]);
+    else if ($("#drawer").classList.contains("show") && $("#dPanel").dataset.id) openTask($("#dPanel").dataset.id, true);
+  }
+
+  // ------------------------------------------------ routing
+  const TITLES = { overview: "Employees", assign: "Assign task", board: "Live task board", reports: "Reports", chat: "Chat" };
+  function route() {
+    const h = (location.hash || "#overview").slice(1).split("=")[0];
+    view = TITLES[h] ? h : (h === "task" ? (view || "board") : "overview");
+    $$(".view").forEach((v) => v.classList.toggle("hidden", v.id !== "v-" + view));
+    $$(".side a[data-v]").forEach((a) => a.classList.toggle("on", a.dataset.v === view));
+    $("#vTitle").textContent = TITLES[view];
+    $("#side").classList.remove("open");
+    if (view === "reports") renderReports();
+    if (view === "chat") openThread(thread);
+    render();
+  }
+  addEventListener("hashchange", route);
+  $("#burger").addEventListener("click", () => $("#side").classList.toggle("open"));
+
+  // ------------------------------------------------ E) employees
+  function stats(id, tasks = D.tasks) {
+    const mine = tasks.filter((t) => t.agent === id);
+    const done = mine.filter((t) => t.status === "Completed");
+    const times = done.map((t) => t.completionMin).filter((x) => x != null && !isNaN(x));
+    const kpi = id === "social-media-manager" ? D.posts.filter((p) => dayKey(p.timestamp) === today() && p.status === "Published").length
+      : id === "sales-partnerships-manager" ? D.leads.filter((l) => dayKey(l.timestamp) === today()).length : null;
+    return {
+      total: mine.length, done: done.length, doneToday: done.filter((t) => t.completed && dayKey(t.completed) === today()).length,
+      pending: mine.filter((t) => t.status === "Queued" || t.status === "In Progress").length, blocked: mine.filter((t) => t.status === "Blocked").length,
+      avg: times.length ? Math.round(times.reduce((a, b) => a + b, 0) / times.length) : null,
+      current: mine.find((t) => t.status === "In Progress") || mine.find((t) => t.status === "Queued"), kpi
+    };
+  }
+  function tiles(el, tasks, lbl) {
+    const c = (s) => tasks.filter((t) => t.status === s).length;
+    const leadsT = D.leads.filter((l) => dayKey(l.timestamp) === today()).length;
+    const postsT = D.posts.filter((p) => dayKey(p.timestamp) === today() && p.status === "Published").length;
+    $(el).innerHTML = [
+      ["Tasks " + lbl, tasks.length], ["Queued", c("Queued")], ["In progress", c("In Progress")], ["Blocked", c("Blocked")], ["Completed", c("Completed")],
+      [lbl === "today" ? "Leads / posts today" : "Leads / posts today", leadsT + " / " + postsT]
+    ].map(([k, v]) => `<div class="tile"><b>${v}</b><span>${k}</span></div>`).join("");
+  }
+  function renderOverview() {
+    tiles("#tiles", D.tasks, "total");
+    $("#emps").innerHTML = D.employees.map((e) => {
+      const s = stats(e.id), active = !!(s.current && s.current.status === "In Progress"), queued = s.current && s.current.status === "Queued";
+      return `<div class="card emp" data-emp="${e.id}" tabindex="0">
+        <div class="hd"><div class="av" style="background:${COLORS[e.id]}">${initials(e.name)}</div><div><b>${esc(e.name)}</b><div class="small muted">${esc(e.title)}</div></div></div>
+        <div class="state ${active || queued ? "active" : "idle"}"><span class="dot"></span>${active ? "Active · working now" : queued ? "Active · task queued" : "Idle"}</div>
+        <div class="cur">${s.current ? `<b>${esc(s.current.id)}</b> ${esc(s.current.title)}` : '<span class="muted">No current task</span>'}</div>
+        <div class="row"><span class="muted">Today's output</span><b>${s.doneToday} task${s.doneToday === 1 ? "" : "s"}${s.kpi != null ? " · " + s.kpi + (e.id === "social-media-manager" ? " posts" : " leads") : ""}</b></div>
+        <div class="row"><span class="muted">Completed / pending / blocked</span><b>${s.done} / ${s.pending} / ${s.blocked}</b></div>
+        <div style="display:flex;gap:6px"><button class="btn sm" data-assign="${e.id}">➕ Task</button><button class="btn sm" data-chat="${e.id}">💬 Chat</button><button class="btn sm" data-filter="${e.id}">🗂️ Tasks</button></div>
+      </div>`;
+    }).join("");
+  }
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-assign]"), c = e.target.closest("[data-chat]"), f = e.target.closest("[data-filter]");
+    if (a) { $("#fAgent").value = a.dataset.assign; location.hash = "#assign"; $("#fTitle").focus(); }
+    else if (c) { thread = c.dataset.chat; location.hash = "#chat"; }
+    else if (f) { $("#qAgent").value = f.dataset.filter; location.hash = "#board"; }
+    const t = e.target.closest("[data-task]"); if (t) openTask(t.dataset.task);
+  });
+
+  // ------------------------------------------------ A) assign
+  function fillSelects() {
+    const opts = D.employees.map((e) => `<option value="${e.id}">${esc(e.name)} — ${esc(e.title)}</option>`).join("");
+    if (!$("#fAgent").options.length) $("#fAgent").innerHTML = opts;
+    if ($("#qAgent").options.length < 2) $("#qAgent").insertAdjacentHTML("beforeend", D.employees.map((e) => `<option value="${e.id}">${esc(e.name)}</option>`).join(""));
+  }
+  const tm = new Date(Date.now() + 86400000); $("#fDead").value = dayKey(tm);
+  $("#taskForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const b = $("#fBtn"); b.disabled = true; b.textContent = "Assigning…";
+    try {
+      const r = await api("createTask", { task: { title: $("#fTitle").value, description: $("#fDesc").value, agent: $("#fAgent").value, priority: $("#fPri").value, deadline: $("#fDead").value } });
+      toast("Task " + r.task.id + " assigned · status Queued");
+      $("#fTitle").value = ""; $("#fDesc").value = "";
+      await load(true);
+    } catch (err) { toast(err.message); }
+    b.disabled = false; b.textContent = "Assign task →";
+  });
+  function renderLatest() {
+    fillSelects();
+    const l = D.tasks.slice(0, 8);
+    $("#latest").innerHTML = l.length ? `<table><tr><th>ID</th><th>Task</th><th>Status</th></tr>${l.map((t) => `<tr class="click" data-task="${t.id}"><td><b>${t.id}</b></td><td>${esc(t.title)}<div class="small muted">${esc(t.agentName)}</div></td><td>${pill(t.status)}</td></tr>`).join("")}</table>` : '<div class="empty">No tasks yet. Assign the first one!</div>';
+  }
+
+  // ------------------------------------------------ B) board
+  ["#qSearch", "#qAgent", "#qStatus", "#qPri", "#qDate"].forEach((s) => $(s).addEventListener("input", renderBoard));
+  $$("[data-bv]").forEach((b) => b.addEventListener("click", () => { boardView = b.dataset.bv; $$("[data-bv]").forEach((x) => x.classList.toggle("dark", x === b)); renderBoard(); }));
+  function filtered() {
+    const q = $("#qSearch").value.toLowerCase(), ag = $("#qAgent").value, st = $("#qStatus").value, pr = $("#qPri").value, dt = $("#qDate").value;
+    return D.tasks.filter((t) => (!q || (t.id + " " + t.title + " " + t.description).toLowerCase().includes(q)) && (!ag || t.agent === ag) && (!st || t.status === st) && (!pr || t.priority === pr) &&
+      (!dt || (dt === "today" ? dayKey(t.created) === today() : Date.now() - new Date(t.created) <= +dt * 86400000)));
+  }
+  function renderBoard() {
+    if (!D) return;
+    const list = filtered();
+    $("#boardKan").classList.toggle("hidden", boardView !== "kan"); $("#boardTable").classList.toggle("hidden", boardView !== "table");
+    if (boardView === "kan") {
+      $("#boardKan").innerHTML = ST.map((s) => {
+        const items = list.filter((t) => t.status === s);
+        return `<div class="col"><h3>${pill(s)}<span class="muted small">${items.length}</span></h3>${items.map((t) => `<div class="tcard" data-task="${t.id}">
+          <div class="mt"><b>${t.id}</b>${prp(t.priority)}</div><div class="tt">${esc(t.title)}</div>
+          <div class="mt"><span class="av" style="width:20px;height:20px;border-radius:6px;font-size:9px;background:${COLORS[t.agent] || "#888"}">${initials(t.agentName || "?")}</span>${esc(t.agentName)} · ${fmtD(t.created)}</div>
+          ${t.status === "Blocked" && t.reason ? `<div class="small" style="color:var(--red);margin-top:6px">⛔ ${esc(t.reason)}</div>` : ""}</div>`).join("") || '<div class="empty">—</div>'}</div>`;
+      }).join("");
+    } else {
+      $("#boardTable").innerHTML = `<table><tr><th>ID</th><th>Title</th><th>Employee</th><th>Priority</th><th>Status</th><th>Created</th><th>Deadline</th><th>Done in</th></tr>${list.map((t) => `<tr class="click" data-task="${t.id}"><td><b>${t.id}</b></td><td>${esc(t.title)}</td><td>${esc(t.agentName)}</td><td>${prp(t.priority)}</td><td>${pill(t.status)}</td><td>${fmt(t.created)}</td><td>${fmtD(t.deadline)}</td><td>${t.completionMin != null ? t.completionMin + " min" : "–"}</td></tr>`).join("")}</table>${list.length ? "" : '<div class="empty">No tasks match the filters.</div>'}`;
+    }
+  }
+
+  // task drawer
+  function md(src) {
+    const lines = String(src || "").replace(/\r/g, "").split("\n"); let h = "", list = null, i = 0;
+    const inl = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(.+?)\*/g, "<i>$1</i>").replace(/`(.+?)`/g, "<code>$1</code>");
+    const close = () => { if (list) { h += `</${list}>`; list = null; } };
+    while (i < lines.length) {
+      const l = lines[i];
+      if (/^\s*\|.*\|\s*$/.test(l) && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1] || "")) {
+        close(); const row = (x) => x.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+        h += "<table><tr>" + row(l).map((c) => `<th>${inl(c)}</th>`).join("") + "</tr>"; i += 2;
+        while (i < lines.length && /^\s*\|/.test(lines[i])) { h += "<tr>" + row(lines[i]).map((c) => `<td>${inl(c)}</td>`).join("") + "</tr>"; i++; }
+        h += "</table>"; continue;
+      }
+      let m;
+      if ((m = l.match(/^(#{1,4})\s+(.*)/))) { close(); h += `<h3>${inl(m[2])}</h3>`; }
+      else if ((m = l.match(/^\s*[-*•]\s+(.*)/))) { if (list !== "ul") { close(); h += "<ul>"; list = "ul"; } h += `<li>${inl(m[1])}</li>`; }
+      else if ((m = l.match(/^\s*\d+[.)]\s+(.*)/))) { if (list !== "ol") { close(); h += "<ol>"; list = "ol"; } h += `<li>${inl(m[1])}</li>`; }
+      else if (!l.trim()) close();
+      else { close(); h += `<p>${inl(l)}</p>`; }
+      i++;
+    }
+    close(); return h;
+  }
+  function openTask(id, keep) {
+    const t = D && D.tasks.find((x) => x.id === id); if (!t) return;
+    const p = $("#dPanel"); p.dataset.id = id;
+    const step = ST.indexOf(t.status);
+    const leads = D.leads.filter((l) => l.taskid === id), posts = D.posts.filter((x) => x.taskid === id);
+    p.innerHTML = `<div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><div class="kicker">${t.id} · ${esc(t.agentName)}</div><h2 style="font-size:20px;margin-top:4px">${esc(t.title)}</h2></div><button class="btn sm" data-x>✕</button></div>
+      <div class="tl">${["Queued", "In Progress", t.status === "Blocked" ? "Blocked" : "Completed"].map((s, i) => `<div class="${(t.status === "Blocked" ? (i < 2 || s === "Blocked") : i <= step) ? "on" : ""}">${s}</div>`).join("")}</div>
+      <dl class="facts"><dt>Status</dt><dd>${pill(t.status)}</dd><dt>Priority</dt><dd>${prp(t.priority)}</dd><dt>Assigned by</dt><dd>${esc(t.by)}</dd><dt>Created</dt><dd>${fmt(t.created)}</dd><dt>Started</dt><dd>${fmt(t.started)}</dd><dt>Completed</dt><dd>${fmt(t.completed)}</dd><dt>Completion time</dt><dd>${t.completionMin != null ? t.completionMin + " min" : "–"}</dd><dt>Deadline</dt><dd>${fmtD(t.deadline)}</dd>${t.reason ? `<dt>Blocked reason</dt><dd style="color:var(--red)">${esc(t.reason)}</dd>` : ""}</dl>
+      <h3 style="font-size:15px;margin:16px 0 6px">Description</h3><p class="small" style="margin:0">${esc(t.description)}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0">
+        ${t.status === "Queued" ? `<button class="btn sm pri" data-act="work">▶ Start now</button>` : ""}
+        ${t.status !== "Completed" && t.status !== "Blocked" ? `<button class="btn sm" data-act="block">⛔ Mark blocked</button>` : ""}
+        ${t.status === "Blocked" || t.status === "Completed" ? `<button class="btn sm" data-act="requeue">↻ Re-queue</button>` : ""}
+      </div>
+      ${posts.length ? `<h3 style="font-size:15px;margin:10px 0 6px">Posts</h3><table><tr><th>Platform</th><th>Title</th><th>Status</th></tr>${posts.map((x) => `<tr><td>${esc(x.platform)}</td><td>${esc(x.title)}</td><td>${esc(x.status)}</td></tr>`).join("")}</table>` : ""}
+      ${leads.length ? `<h3 style="font-size:15px;margin:10px 0 6px">Leads</h3><table><tr><th>Name</th><th>Company</th><th>Source</th><th>Status</th></tr>${leads.map((x) => `<tr><td>${esc(x.name)}</td><td>${esc(x.company)}</td><td>${esc(x.source)}</td><td>${esc(x.status)}</td></tr>`).join("")}</table>` : ""}
+      <h3 style="font-size:15px;margin:16px 0 6px">Output</h3><div class="md card" style="box-shadow:none">${t.output ? md(t.output) : `<span class="muted">${t.status === "Completed" ? "No text output (campaign run step)." : "The output appears here when the employee finishes."}</span>`}</div>`;
+    if (!keep) $("#drawer").classList.add("show");
+    $$("[data-act]", p).forEach((b) => b.onclick = async () => {
+      b.disabled = true;
+      try {
+        if (b.dataset.act === "work") { b.textContent = "Working… (10–30 s)"; await api("workNow", { id }); toast(id + " finished"); }
+        if (b.dataset.act === "block") { const r = prompt("Why is this task blocked?", "Waiting for the client's budget"); if (r === null) { b.disabled = false; return; } await api("updateTask", { id, status: "Blocked", reason: r }); }
+        if (b.dataset.act === "requeue") await api("updateTask", { id, status: "Queued" });
+        await load(true);
+      } catch (err) { toast(err.message); b.disabled = false; }
+    });
+  }
+  $("#drawer").addEventListener("click", (e) => { if (e.target.closest("[data-x]")) closeDrawer(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
+  function closeDrawer() { $("#drawer").classList.remove("show"); $("#dPanel").dataset.id = ""; if (/task=/.test(location.hash)) history.replaceState(null, "", "#" + view); }
+
+  // ------------------------------------------------ C) reports
+  $$("#period [data-p]").forEach((b) => b.addEventListener("click", () => { period = b.dataset.p; $$("#period [data-p]").forEach((x) => x.classList.toggle("dark", x === b)); renderReports(); }));
+  function inPeriod(d) {
+    if (!d) return false;
+    if (period === "all") return true;
+    if (period === "day") return dayKey(d) === today();
+    const now = new Date(), mon = new Date(now); mon.setHours(0, 0, 0, 0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+    return new Date(d) >= mon;
+  }
+  function reportData() {
+    const tasks = D.tasks.filter((t) => inPeriod(t.created) || inPeriod(t.completed) || (period !== "all" && (t.status === "Queued" || t.status === "In Progress" || t.status === "Blocked")));
+    const leads = D.leads.filter((l) => inPeriod(l.timestamp)), posts = D.posts.filter((p) => inPeriod(p.timestamp));
+    const emp = D.employees.map((e) => {
+      const mine = tasks.filter((t) => t.agent === e.id), done = mine.filter((t) => t.status === "Completed" && inPeriod(t.completed));
+      const times = done.map((t) => t.completionMin).filter((x) => x != null);
+      const kpi = e.id === "social-media-manager" ? posts.filter((p) => p.status === "Published").length + " posts published" : e.id === "sales-partnerships-manager" ? leads.length + " leads" : done.length + " " + e.kpi;
+      return { name: e.name, id: e.id, done: done.length, pending: mine.filter((t) => t.status === "Queued" || t.status === "In Progress").length, blocked: mine.filter((t) => t.status === "Blocked").length, avg: times.length ? Math.round(times.reduce((a, b) => a + b, 0) / times.length) : null, kpi };
+    });
+    return { tasks, leads, posts, emp };
+  }
+  function chart(id, cfg) { if (charts[id]) charts[id].destroy(); if (window.Chart) charts[id] = new Chart($(id), cfg); }
+  function renderReports() {
+    if (!D) return;
+    const R = reportData(), lbl = period === "day" ? "today" : period === "week" ? "this week" : "all time";
+    tiles("#rTiles", R.tasks, lbl);
+    chart("#cStatus", { type: "doughnut", data: { labels: ST, datasets: [{ data: ST.map((s) => R.tasks.filter((t) => t.status === s).length), backgroundColor: ST.map((s) => ST_C[s]) }] }, options: { maintainAspectRatio: false, plugins: { legend: { position: "right" } } } });
+    chart("#cEmp", { type: "bar", data: { labels: R.emp.map((e) => e.name.replace(" & Partnerships", " & P.")), datasets: [{ label: "Completed", data: R.emp.map((e) => e.done), backgroundColor: R.emp.map((e) => COLORS[e.id]) }] }, options: { maintainAspectRatio: false, indexAxis: "y", plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } } });
+    const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return dayKey(d); });
+    chart("#cDays", { type: "line", data: { labels: days.map((d) => d.slice(5)), datasets: [
+      { label: "Created", data: days.map((d) => D.tasks.filter((t) => dayKey(t.created) === d).length), borderColor: "#2756B8", backgroundColor: "rgba(39,86,184,.12)", fill: true, tension: .3 },
+      { label: "Completed", data: days.map((d) => D.tasks.filter((t) => t.completed && dayKey(t.completed) === d).length), borderColor: "#14805A", backgroundColor: "rgba(20,128,90,.12)", fill: true, tension: .3 }] }, options: { maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
+    const plats = ["TikTok", "Instagram Reels", "YouTube Shorts", "LinkedIn"], lst = ["New", "Contacted", "Qualified"];
+    chart("#cKpi", { type: "bar", data: { labels: [...plats, ...lst.map((s) => "Leads: " + s)], datasets: [{ label: "Count", data: [...plats.map((p) => R.posts.filter((x) => x.platform === p).length), ...lst.map((s) => R.leads.filter((l) => l.status === s).length)], backgroundColor: [...plats.map(() => "#EE7A1B"), ...lst.map(() => "#A76A12")] }] }, options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
+    $("#rEmp").innerHTML = `<table><tr><th>Employee</th><th>Completed</th><th>Pending</th><th>Blocked</th><th>Avg completion</th><th>KPI (${lbl})</th></tr>${R.emp.map((e) => `<tr><td><b>${esc(e.name)}</b></td><td>${e.done}</td><td>${e.pending}</td><td>${e.blocked}</td><td>${e.avg != null ? e.avg + " min" : "–"}</td><td>${esc(e.kpi)}</td></tr>`).join("")}</table>`;
+    $("#rLeads").innerHTML = R.leads.length ? `<table><tr><th>Name</th><th>Company</th><th>Source</th><th>Status</th><th>Time</th></tr>${R.leads.map((l) => `<tr class="click" data-task="${esc(l.taskid)}"><td>${esc(l.name)}</td><td>${esc(l.company)}</td><td>${esc(l.source)}</td><td>${esc(l.status)}</td><td>${fmt(l.timestamp)}</td></tr>`).join("")}</table>` : `<div class="empty">No leads ${lbl}.</div>`;
+    $("#rPosts").innerHTML = R.posts.length ? `<table><tr><th>Platform</th><th>Title</th><th>Status</th><th>Time</th></tr>${R.posts.map((p) => `<tr class="click" data-task="${esc(p.taskid)}"><td>${esc(p.platform)}</td><td>${esc(p.title)}</td><td>${esc(p.status)}</td><td>${fmt(p.timestamp)}</td></tr>`).join("")}</table>` : `<div class="empty">No posts ${lbl}.</div>`;
+  }
+  $("#csvBtn").addEventListener("click", () => {
+    const R = reportData(), q = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+    const rows = [["Task ID", "Timestamp", "Assigned By", "Agent Name", "Task Description", "Priority", "Status", "Output / Result Link", "Completion Time (min)", "Deadline"]]
+      .concat(R.tasks.map((t) => [t.id, t.created, t.by, t.agentName, t.title + " — " + t.description, t.priority, t.status, t.link, t.completionMin, t.deadline]));
+    rows.push([], ["Employee", "Completed", "Pending", "Blocked", "Avg completion (min)", "KPI"]);
+    R.emp.forEach((e) => rows.push([e.name, e.done, e.pending, e.blocked, e.avg, e.kpi]));
+    const blob = new Blob(["﻿" + rows.map((r) => r.map(q).join(",")).join("\n")], { type: "text/csv" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `agency-report-${period}-${today()}.csv`; a.click();
+  });
+  $("#pdfBtn").addEventListener("click", () => {
+    if (!window.jspdf) return toast("PDF library could not load.");
+    const R = reportData(), lbl = period === "day" ? "Daily report · " + today() : period === "week" ? "Weekly report · week of " + today() : "All-time report";
+    const doc = new jspdf.jsPDF({ unit: "pt", format: "a4" }), W = doc.internal.pageSize.getWidth(); let y = 50;
+    const line = (t, s = 10, st = "normal", c = [14, 26, 58]) => { doc.setFont("helvetica", st); doc.setFontSize(s); doc.setTextColor(...c); doc.splitTextToSize(String(t), W - 80).forEach((p) => { if (y > 790) { doc.addPage(); y = 50; } doc.text(p, 40, y); y += s + 5; }); };
+    doc.setFillColor(238, 122, 27); doc.rect(0, 0, W, 6, "F");
+    line("AI Creative & Video Marketing Agency", 18, "bold"); line(lbl, 11, "normal", [95, 107, 133]); y += 6;
+    const c = (s) => R.tasks.filter((t) => t.status === s).length;
+    line(`Tasks: ${R.tasks.length} · Queued ${c("Queued")} · In progress ${c("In Progress")} · Blocked ${c("Blocked")} · Completed ${c("Completed")}`, 11, "bold");
+    line(`Leads: ${R.leads.length} · Posts: ${R.posts.length} (published ${R.posts.filter((p) => p.status === "Published").length})`, 11); y += 4;
+    ["#cStatus", "#cEmp"].forEach((id, i) => { const cv = $(id); if (cv && charts[id]) { try { doc.addImage(cv.toDataURL("image/png", 1), "PNG", 40 + i * 262, y, 250, 150); } catch (e) {} } });
+    y += 165;
+    line("Per-employee report", 13, "bold");
+    R.emp.forEach((e) => line(`${e.name}: completed ${e.done}, pending ${e.pending}, blocked ${e.blocked}, avg ${e.avg != null ? e.avg + " min" : "–"} · ${e.kpi}`));
+    y += 6; line("Blocked tasks", 13, "bold");
+    const bl = R.tasks.filter((t) => t.status === "Blocked"); if (!bl.length) line("None"); bl.forEach((t) => line(`${t.id} ${t.title} (${t.agentName}): ${t.reason}`));
+    y += 6; line("Completed tasks", 13, "bold");
+    R.tasks.filter((t) => t.status === "Completed").slice(0, 40).forEach((t) => line(`${t.id} ${t.title} — ${t.agentName} · ${t.completionMin != null ? t.completionMin + " min" : ""}`));
+    if (R.leads.length) { y += 6; line("Leads", 13, "bold"); R.leads.forEach((l) => line(`${l.name} · ${l.company} · ${l.source} · ${l.status}`)); }
+    if (R.posts.length) { y += 6; line("Posts", 13, "bold"); R.posts.forEach((p) => line(`${p.platform} · ${p.title} · ${p.status}`)); }
+    doc.save(`agency-report-${period}-${today()}.pdf`);
+  });
+
+  // ------------------------------------------------ D) chat
+  const QS = ["How many projects/tasks are currently running?", "What is the status of the sales team? How many leads were generated today? Give me the details.", "How many posts were published today, and on which platforms?", "Which tasks are blocked, and why?", "Which employee completed the most tasks this week?", "Assign a new task to the Content Writer: write 3 LinkedIn posts about our new service, due tomorrow."];
+  function renderThreads() {
+    $("#threads").innerHTML = D.employees.map((e) => `<button data-th="${e.id}" class="${e.id === thread ? "on" : ""}"><span class="av" style="background:${COLORS[e.id]}">${initials(e.name)}</span><span><b style="font-size:14px">${esc(e.name)}</b><div class="small muted">${e.id === "project-manager" ? "Answers from the ledger" : esc(e.title)}</div></span></button>`).join("");
+    $$("#threads [data-th]").forEach((b) => b.onclick = () => openThread(b.dataset.th));
+  }
+  async function openThread(id) {
+    if (!D) return;
+    thread = id; renderThreads();
+    const e = D.byId[id];
+    $("#chatIn").placeholder = "Message " + e.name + "…";
+    $("#qs").innerHTML = (id === "project-manager" ? QS : ["What are you working on now?", "What did you finish this week?", "Do you have any blocked tasks?"]).map((q) => `<button type="button">${esc(q)}</button>`).join("");
+    $$("#qs button").forEach((b) => b.onclick = () => { $("#chatIn").value = b.textContent; $("#chatForm").requestSubmit(); });
+    $("#msgs").innerHTML = '<div class="empty">Loading chat history…</div>';
+    try {
+      const r = await api("chatHistory", { thread: id });
+      if (thread !== id) return;
+      $("#msgs").innerHTML = r.messages.length ? "" : `<div class="empty">Start the conversation with the ${esc(e.name)}. The chat history is saved in the Google Sheet.</div>`;
+      r.messages.forEach((m) => addMsg(m.from === "Boss", m.message, m.time));
+    } catch (err) { $("#msgs").innerHTML = `<div class="empty">${esc(err.message)}</div>`; }
+  }
+  function addMsg(me, text, time) {
+    const em = $("#msgs .empty"); if (em) em.remove();
+    const d = document.createElement("div"); d.className = "msg " + (me ? "me" : "ai");
+    d.innerHTML = (me ? esc(text) : `<div class="md">${md(text)}</div>`) + `<small>${me ? "You" : esc(D.byId[thread].name)} · ${fmt(time || new Date())}</small>`;
+    $("#msgs").appendChild(d); $("#msgs").scrollTop = $("#msgs").scrollHeight; return d;
+  }
+  $("#chatForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = $("#chatIn").value.trim(); if (!text) return;
+    $("#chatIn").value = ""; $("#chatBtn").disabled = true;
+    addMsg(true, text);
+    const ty = document.createElement("div"); ty.className = "msg ai typing"; ty.innerHTML = "<span></span><span></span><span></span>"; $("#msgs").appendChild(ty); $("#msgs").scrollTop = 1e9;
+    const th = thread;
+    try {
+      const r = await api("chat", { thread: th, message: text });
+      ty.remove(); if (thread === th) addMsg(false, r.reply);
+      if (r.created) { toast("Task " + r.created.id + " created from chat"); load(true); }
+    } catch (err) { ty.remove(); addMsg(false, "⚠️ " + err.message); }
+    $("#chatBtn").disabled = false; $("#chatIn").focus();
+  });
+
+  // ------------------------------------------------ start
+  if (token) enter().catch(() => logout(true));
+})();
+</script>
+</body>
+</html>
