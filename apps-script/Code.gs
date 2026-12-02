@@ -97,6 +97,10 @@ function setup() {
     p.getProperty("BOSS_USER") + " / " + p.getProperty("BOSS_PASSWORD");
 }
 
+function testEmail() {
+  MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "AI agency bridge test", "The Apps Script bridge can send email.");
+}
+
 function testGemini() {
   const r = gemini_("Say OK in one word.", false);
   return "Gemini works with " + r.model + ": " + r.text;
@@ -104,8 +108,8 @@ function testGemini() {
 
 // ---------------------------------------------------------------- web app
 function doGet() {
-  const used = counter_("runs");
-  return json_({ ok: true, service: "AI Creative & Video Marketing Agency", aiReady: !!geminiKey_(), runLimit: DAILY_RUN_LIMIT, runsLeft: Math.max(0, DAILY_RUN_LIMIT - used), boss: true });
+  const used = counter_("runs_team");
+  return json_({ ok: true, message: "AI agency bridge is running.", service: "AI Creative & Video Marketing Agency", aiReady: !!geminiKey_(), runLimit: DAILY_RUN_LIMIT, runsLeft: Math.max(0, DAILY_RUN_LIMIT - used), boss: true });
 }
 
 function doPost(e) {
@@ -136,7 +140,7 @@ function doPost(e) {
 
 // ---------------------------------------------------------------- campaign site actions
 function actLog_(req) {
-  const rows = (req.rows || []).filter((r) => r && r.length >= 4).map((r) => r.slice(0, 4));
+  const rows = (req.rows || []).slice(0, 20).filter((r) => r && r.length >= 4).map((r) => [r[0], r[1], r[2], r[3]].map((v) => String(v == null ? "" : v).slice(0, 300)));
   if (!rows.length) return { ok: true, added: 0 };
   const sh = sheet_("ledger");
   sh.getRange(sh.getLastRow() + 1, 1, rows.length, 4).setValues(rows);
@@ -151,19 +155,29 @@ function actLog_(req) {
 }
 
 function actEmail_(req) {
-  const to = req.to || reportEmail_();
-  if (!to) return { ok: false, error: "No email address" };
-  MailApp.sendEmail({ to: to, subject: req.subject || "Agency report", htmlBody: req.html || "", body: req.text || "" });
-  return { ok: true };
+  const owner = Session.getEffectiveUser().getEmail();
+  const to = String(req.to || owner).trim();
+  // emails to other addresses only during a live run from the website (one email per run)
+  if (to.toLowerCase() !== String(owner).toLowerCase()) {
+    const c = CacheService.getScriptCache(), k = "run_" + String(req.runId || "").slice(0, 64);
+    const run = req.runId ? c.get(k) : null;
+    if (!run) return { ok: false, error: "This email needs a live run from the website." };
+    if (c.get(k + "_mailed")) return { ok: false, error: "This run already sent its email." };
+    c.put(k + "_mailed", "1", RUN_TTL);
+  }
+  MailApp.sendEmail({ to: to, subject: String(req.subject || "Daily Status Bulletin").slice(0, 200), htmlBody: req.html || "", body: req.text || "" });
+  return { ok: true, sent: to };
 }
 
 function actStart_(req) {
   if (!geminiKey_()) return { ok: false, error: "The Gemini key is not set in the Apps Script (Script Properties: GEMINI_API_KEY)." };
-  if (counter_("runs") >= DAILY_RUN_LIMIT) return { ok: false, error: "Daily limit reached: " + DAILY_RUN_LIMIT + " live runs per day. Please try again tomorrow." };
-  bump_("runs");
+  const kind = req.kind === "review" ? "review" : "team";
+  if (counter_("runs_" + kind) >= DAILY_RUN_LIMIT) return { ok: false, error: "The daily limit of " + DAILY_RUN_LIMIT + " live runs is reached. Please try again tomorrow." };
+  bump_("runs_" + kind);
   const runId = Utilities.getUuid();
-  CacheService.getScriptCache().put("run_" + runId, String(req.kind || "team"), RUN_TTL);
-  return { ok: true, runId: runId, runsLeft: Math.max(0, DAILY_RUN_LIMIT - counter_("runs")) };
+  CacheService.getScriptCache().put("run_" + runId, kind, RUN_TTL);
+  const left = Math.max(0, DAILY_RUN_LIMIT - counter_("runs_" + kind));
+  return { ok: true, runId: runId, left: left, runsLeft: left };
 }
 
 function actGemini_(req) {
@@ -477,36 +491,57 @@ function geminiKey_() {
   return k.trim().replace(/^["']|["']$/g, "");
 }
 
+function geminiModels_(key) {
+  const cache = CacheService.getScriptCache();
+  const cached = cache.get("gemini_models");
+  if (cached) return JSON.parse(cached);
+  let names = [];
+  try {
+    const res = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", { headers: { "x-goog-api-key": key }, muteHttpExceptions: true });
+    if (res.getResponseCode() === 200) {
+      names = (JSON.parse(res.getContentText()).models || []).filter((m) => (m.supportedGenerationMethods || []).indexOf("generateContent") >= 0).map((m) => String(m.name).replace(/^models\//, ""));
+    }
+  } catch (err) { /* default list */ }
+  const ordered = MODELS.filter((n) => names.indexOf(n) >= 0);
+  const list = ordered.length ? ordered : MODELS.slice();
+  cache.put("gemini_models", JSON.stringify(list), 21600);
+  return list;
+}
+
 function gemini_(prompt, wantJson) {
   const key = geminiKey_();
   if (!key) throw new Error("No Gemini key.");
-  if (counter_("calls") >= DAILY_CALL_LIMIT) throw new Error("Daily AI limit reached.");
+  if (counter_("calls") >= DAILY_CALL_LIMIT) throw new Error("Daily AI limit reached. Please try again tomorrow.");
   bump_("calls");
-  const tried = [];
-  for (let i = 0; i < MODELS.length; i++) {
-    const model = MODELS[i];
-    const cfg = { temperature: 0.7, maxOutputTokens: 2048 };
-    if (wantJson) cfg.responseMimeType = "application/json";
-    if (/2\.5-flash/.test(model)) cfg.thinkingConfig = { thinkingBudget: 0 };
-    const res = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
-      method: "post", contentType: "application/json", muteHttpExceptions: true,
-      headers: { "x-goog-api-key": key },
-      payload: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: cfg })
-    });
-    const code = res.getResponseCode();
-    let body = {};
-    try { body = JSON.parse(res.getContentText()); } catch (e) {}
-    if (code === 200) {
-      const text = (((body.candidates || [])[0] || {}).content || {}).parts;
-      const t = (text || []).map((p) => p.text || "").join("").trim();
-      if (t) return { text: wantJson ? cleanJson_(t) : t, model: model };
-      tried.push(model + ": empty");
-      continue;
+  const models = geminiModels_(key), tried = [];
+  for (let i = 0; i < Math.min(4, models.length); i++) {
+    const model = models[i];
+    let noThink = false;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const cfg = { temperature: wantJson ? 0.3 : 0.8, maxOutputTokens: 2048 };
+      if (wantJson) cfg.responseMimeType = "application/json";
+      if (!noThink && /^gemini-2\.5-flash/.test(model)) cfg.thinkingConfig = { thinkingBudget: 0 };
+      const res = UrlFetchApp.fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
+        method: "post", contentType: "application/json", muteHttpExceptions: true, headers: { "x-goog-api-key": key },
+        payload: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: cfg })
+      });
+      const code = res.getResponseCode();
+      let j = {};
+      try { j = JSON.parse(res.getContentText()); } catch (e) {}
+      if (code === 200) {
+        const parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];
+        const t = parts.filter((p) => !p.thought).map((p) => p.text || "").join("").trim();
+        if (t) return { text: wantJson ? cleanJson_(t) : t, model: model };
+        tried.push(model + ": empty reply");
+        break;
+      }
+      const msg = String((j.error || {}).message || ("HTTP " + code));
+      tried.push(model + ": " + msg.slice(0, 100));
+      if (code === 400 && /thinking/i.test(msg) && !noThink) { noThink = true; continue; }
+      if (code === 401 || code === 403 || /api key not valid|api_key_invalid|expired|suspended|permission denied/i.test(msg)) throw new Error("Google rejected the Gemini key. Google says: " + msg);
+      if (code === 429 || code >= 500) { Utilities.sleep(3000 * (attempt + 1)); continue; }
+      break;
     }
-    const msg = (body.error && body.error.message) || ("HTTP " + code);
-    tried.push(model + ": " + msg.slice(0, 80));
-    if (code === 400 && /API key/i.test(msg)) throw new Error("Google says: " + msg);
-    if (code === 403) throw new Error("Google says: " + msg);
   }
   throw new Error("Gemini did not answer. " + tried.slice(-2).join(" | "));
 }
