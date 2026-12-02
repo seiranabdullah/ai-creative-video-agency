@@ -3,7 +3,7 @@
  * ------------------------------------------------------------------
  * One web app for two front-ends:
  *   1. the campaign site  (index.html)  -> actions: log, email, start, gemini, GET status
- *   2. the Boss Command Center (boss/)  -> actions: login, data, createTask, updateTask,
+ *   2. the Boss Command Center (boss/)  -> actions: login, data, createTask, updateTask, deleteTask,
  *      workNow, chat, chatHistory, sendReport
  *
  * Google Sheet tabs (created by setup()):
@@ -127,6 +127,7 @@ function doPost(e) {
       case "data": auth_(req); return json_(actData_());
       case "createTask": auth_(req); return json_(actCreateTask_(req.task || {}, "Boss (dashboard)"));
       case "updateTask": auth_(req); return json_(actUpdateTask_(req));
+      case "deleteTask": auth_(req); return json_(actDeleteTask_(req));
       case "workNow": auth_(req); return json_(actWorkNow_(req));
       case "chat": auth_(req); return json_(actChat_(req));
       case "chatHistory": auth_(req); return json_({ ok: true, messages: chatHistory_(req.thread || "project-manager") });
@@ -298,6 +299,19 @@ function actUpdateTask_(req) {
   if (STATUSES.indexOf(st) < 0) throw new Error("Unknown status.");
   setStatus_(row, st, { reason: req.reason || "Blocked by the Boss" });
   return { ok: true };
+}
+
+// the Boss removes a task (the dashboard offers this for Blocked tasks)
+function actDeleteTask_(req) {
+  const row = findRow_(req.id);
+  if (!row) throw new Error("Task not found.");
+  sheet_("tasks").deleteRow(row);
+  const out = sheet_("outputs"), n = out.getLastRow();
+  if (n >= 2) {
+    const ids = out.getRange(2, 1, n - 1, 1).getValues();
+    for (let i = ids.length - 1; i >= 0; i--) if (String(ids[i][0]) === String(req.id)) out.deleteRow(i + 2);
+  }
+  return { ok: true, deleted: req.id };
 }
 
 function actWorkNow_(req) {

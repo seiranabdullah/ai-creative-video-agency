@@ -230,7 +230,10 @@ tr.click{cursor:pointer}tr.click:hover td{background:#F7F9FD}
         <div class="grid2">
           <div class="card">
             <div class="kicker">Communication channel</div>
-            <h3 style="margin:4px 0 14px">Assign a new task</h3>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 14px;flex-wrap:wrap">
+              <h3 style="margin:0">Assign a new task</h3>
+              <button class="btn sm" type="button" id="fExample" title="Fill the form with an example task for the selected employee">✨ Example task</button>
+            </div>
             <form class="form" id="taskForm">
               <label class="full">Title<input id="fTitle" required maxlength="120" placeholder="e.g. Write 3 LinkedIn posts about our new service"></label>
               <label class="full">Description<textarea id="fDesc" placeholder="What exactly should the employee do?"></textarea></label>
@@ -452,12 +455,34 @@ tr.click{cursor:pointer}tr.click:hover td{background:#F7F9FD}
     }).join("");
   }
   document.addEventListener("click", (e) => {
+    const del = e.target.closest("[data-del]");
+    if (del) { e.stopPropagation(); deleteTask(del); return; }
     const a = e.target.closest("[data-assign]"), c = e.target.closest("[data-chat]"), f = e.target.closest("[data-filter]");
     if (a) { $("#fAgent").value = a.dataset.assign; location.hash = "#assign"; $("#fTitle").focus(); }
     else if (c) { thread = c.dataset.chat; location.hash = "#chat"; }
     else if (f) { $("#qAgent").value = f.dataset.filter; location.hash = "#board"; }
     const t = e.target.closest("[data-task]"); if (t) openTask(t.dataset.task);
   });
+
+  // delete a Blocked task: first click asks, second click (within 4 s) deletes
+  async function deleteTask(b) {
+    const id = b.dataset.del;
+    if (b.dataset.armed !== "1") {
+      b.dataset.armed = "1"; b.textContent = "Click again to delete " + id; b.style.background = "var(--red)"; b.style.color = "#fff";
+      setTimeout(() => { if (b.isConnected && b.dataset.armed === "1") { b.dataset.armed = ""; b.textContent = "🗑 Delete task"; b.style.background = ""; b.style.color = ""; } }, 4000);
+      return;
+    }
+    b.disabled = true; b.textContent = "Deleting…";
+    try {
+      await api("deleteTask", { id });
+      toast(id + " deleted");
+      if ($("#dPanel").dataset.id === id) closeDrawer();
+      await load(true);
+    } catch (err) {
+      toast(/Unknown action/.test(err.message) ? "Update Code.gs in Apps Script first (new deployment version)." : err.message);
+      b.disabled = false; b.dataset.armed = ""; b.textContent = "🗑 Delete task"; b.style.background = ""; b.style.color = "";
+    }
+  }
 
   // ------------------------------------------------ A) assign
   function fillSelects() {
@@ -466,6 +491,42 @@ tr.click{cursor:pointer}tr.click:hover td{background:#F7F9FD}
     if ($("#qAgent").options.length < 2) $("#qAgent").insertAdjacentHTML("beforeend", D.employees.map((e) => `<option value="${e.id}">${esc(e.name)}</option>`).join(""));
   }
   const tm = new Date(Date.now() + 86400000); $("#fDead").value = dayKey(tm);
+
+  // ready-made example tasks: one click fills the form for the selected employee
+  const EXAMPLES = {
+    "project-manager": [
+      ["Plan next week's NovaBrew work", "Make a short plan for next week: 3 goals, which employee does what, and one deadline for each step.", "High"],
+      ["Write a weekly status summary", "Check the Task Ledger and write a short summary: what is done, what is blocked and what we do next.", "Medium"]],
+    "market-researcher": [
+      ["Research 3 cold brew competitors in Riga", "Find 3 cold brew or coffee brands in Riga. For each: price, best channel (TikTok, Instagram) and one idea we can learn.", "Medium"],
+      ["Find 5 trends for students", "List 5 short-video trends that students in Riga like now and how NovaBrew can use each trend.", "Medium"]],
+    "marketing-coordinator": [
+      ["Make a 1-week posting calendar", "Make a 7-day calendar for TikTok, Instagram Reels and LinkedIn: day, platform, topic and time.", "Medium"],
+      ["Plan a student promo week", "Plan a promo week for students: one offer, 3 steps and a simple way to measure the result.", "High"]],
+    "copywriter": [
+      ["Write 3 Instagram captions", "Write 3 short Instagram captions for NovaBrew Cold Brew. Simple English, one emoji each.", "Medium"],
+      ["Write 3 TikTok hooks", "Write 3 TikTok hooks (first 2 seconds) for NovaBrew Cold Brew for busy students.", "High"]],
+    "graphic-designer": [
+      ["Design brief for a winter poster", "Write a design brief for one NovaBrew winter poster: headline, colours, layout and sizes for Instagram and print.", "Medium"],
+      ["Plan 3 Instagram story frames", "Describe 3 Instagram story frames for NovaBrew: background, text, product position and colours.", "Medium"]],
+    "video-editor": [
+      ["Storyboard a 15-second reel", "Make a storyboard for a 15-second NovaBrew reel: 5 shots, text on screen and music style.", "Medium"],
+      ["Edit plan for a product video", "Write an edit plan for a 30-second product video: cuts, transitions, colour grade and subtitles.", "Medium"]],
+    "social-media-manager": [
+      ["Plan 3 posts for this week", "Plan 3 posts for this week on TikTok, Instagram Reels and LinkedIn: title, caption and best time.", "Medium"],
+      ["Reply plan for comments", "Write 5 short friendly replies for common comments under NovaBrew posts.", "Low"]],
+    "sales-partnerships-manager": [
+      ["Find 5 cafe partners in Riga", "Find 5 cafes or creators in Riga that can sell or promote NovaBrew. Give name, source and why they fit.", "High"],
+      ["Write a partner email", "Write a short email to a Riga cafe owner to offer a NovaBrew partnership. Friendly and simple.", "Medium"]]
+  };
+  const exIdx = {};
+  $("#fExample").addEventListener("click", () => {
+    const ag = $("#fAgent").value, list = EXAMPLES[ag]; if (!list) return;
+    const i = exIdx[ag] = ((exIdx[ag] ?? -1) + 1) % list.length;
+    const [t, d, p] = list[i];
+    $("#fTitle").value = t; $("#fDesc").value = d; $("#fPri").value = p;
+    if (!$("#fDead").value) $("#fDead").value = dayKey(new Date(Date.now() + 86400000));
+  });
   $("#taskForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const b = $("#fBtn"); b.disabled = true; b.textContent = "Assigning…";
@@ -501,7 +562,8 @@ tr.click{cursor:pointer}tr.click:hover td{background:#F7F9FD}
         return `<div class="col"><h3>${pill(s)}<span class="muted small">${items.length}</span></h3>${items.map((t) => `<div class="tcard" data-task="${t.id}">
           <div class="mt"><b>${t.id}</b>${prp(t.priority)}</div><div class="tt">${esc(t.title)}</div>
           <div class="mt"><span class="av" style="width:20px;height:20px;border-radius:6px;font-size:9px;background:${COLORS[t.agent] || "#888"}">${initials(t.agentName || "?")}</span>${esc(t.agentName)} · ${fmtD(t.created)}</div>
-          ${t.status === "Blocked" && t.reason ? `<div class="small" style="color:var(--red);margin-top:6px">⛔ ${esc(t.reason)}</div>` : ""}</div>`).join("") || '<div class="empty">—</div>'}</div>`;
+          ${t.status === "Blocked" && t.reason ? `<div class="small" style="color:var(--red);margin-top:6px">⛔ ${esc(t.reason)}</div>` : ""}
+          ${t.status === "Blocked" ? `<button class="btn sm del" data-del="${t.id}" style="margin-top:8px">🗑 Delete task</button>` : ""}</div>`).join("") || '<div class="empty">—</div>'}</div>`;
       }).join("");
     } else {
       $("#boardTable").innerHTML = `<table><tr><th>ID</th><th>Title</th><th>Employee</th><th>Priority</th><th>Status</th><th>Created</th><th>Deadline</th><th>Done in</th></tr>${list.map((t) => `<tr class="click" data-task="${t.id}"><td><b>${t.id}</b></td><td>${esc(t.title)}</td><td>${esc(t.agentName)}</td><td>${prp(t.priority)}</td><td>${pill(t.status)}</td><td>${fmt(t.created)}</td><td>${fmtD(t.deadline)}</td><td>${t.completionMin != null ? t.completionMin + " min" : "–"}</td></tr>`).join("")}</table>${list.length ? "" : '<div class="empty">No tasks match the filters.</div>'}`;
@@ -544,6 +606,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:#F7F9FD}
         ${t.status === "Queued" ? `<button class="btn sm pri" data-act="work">▶ Start now</button>` : ""}
         ${t.status !== "Completed" && t.status !== "Blocked" ? `<button class="btn sm" data-act="block">⛔ Mark blocked</button>` : ""}
         ${t.status === "Blocked" || t.status === "Completed" ? `<button class="btn sm" data-act="requeue">↻ Re-queue</button>` : ""}
+        ${t.status === "Blocked" ? `<button class="btn sm del" data-del="${t.id}">🗑 Delete task</button>` : ""}
       </div>
       ${posts.length ? `<h3 style="font-size:15px;margin:10px 0 6px">Posts</h3><table><tr><th>Platform</th><th>Title</th><th>Status</th></tr>${posts.map((x) => `<tr><td>${esc(x.platform)}</td><td>${esc(x.title)}</td><td>${esc(x.status)}</td></tr>`).join("")}</table>` : ""}
       ${leads.length ? `<h3 style="font-size:15px;margin:10px 0 6px">Leads</h3><table><tr><th>Name</th><th>Company</th><th>Source</th><th>Status</th></tr>${leads.map((x) => `<tr><td>${esc(x.name)}</td><td>${esc(x.company)}</td><td>${esc(x.source)}</td><td>${esc(x.status)}</td></tr>`).join("")}</table>` : ""}
