@@ -19,7 +19,7 @@
  * Script Properties (Project Settings > Script Properties) — never in the code or on GitHub:
  *   GEMINI_API_KEY  : your Gemini key
  *   BOSS_USER       : login name for the dashboard   (setup() sets "boss" if empty)
- *   BOSS_PASSWORD   : login password                 (setup() sets "NovaBrew-2026" if empty)
+ *   BOSS_PASSWORD   : login password                 (setup() sets "Boss2026" if empty)    
  *   REPORT_EMAIL    : where the daily report goes     (default: the owner's Gmail)
  *   DASHBOARD_URL   : public URL of boss/ (for "Output / Result Link")
  *
@@ -86,7 +86,7 @@ function setup() {
   Object.keys(TABS).forEach((k) => sheet_(k));
   const p = PropertiesService.getScriptProperties();
   if (!p.getProperty("BOSS_USER")) p.setProperty("BOSS_USER", "boss");
-  if (!p.getProperty("BOSS_PASSWORD")) p.setProperty("BOSS_PASSWORD", "NovaBrew-2026");
+  if (!p.getProperty("BOSS_PASSWORD")) p.setProperty("BOSS_PASSWORD", "Boss2026");
   if (!p.getProperty("DASHBOARD_URL")) p.setProperty("DASHBOARD_URL", DEFAULT_DASHBOARD);
   ScriptApp.getProjectTriggers()
     .filter((t) => ["dailyReport", "processQueue"].indexOf(t.getHandlerFunction()) >= 0)
